@@ -1,0 +1,123 @@
+name: DustShine
+options:
+  deploymentTarget:
+    iOS: "17.0"
+  developmentLanguage: zh-Hans
+  knownRegions: [zh-Hans, en, ja]
+settings:
+  base:
+    APP_ID: com.hgsldswk.dustshine
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    CODE_SIGN_STYLE: Automatic
+targets:
+  DustShine:
+    type: application
+    platform: iOS
+    sources: [DustShine, Shared]
+    dependencies:
+      - target: DustShineWidget
+        embed: true
+    entitlements:
+      path: DustShine/DustShine.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.hgsldswk.dustshine]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID)
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+      configs:
+        Release:
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: Apple Distribution
+          PROVISIONING_PROFILE_SPECIFIER: DustShine AppStore
+    info:
+      path: DustShine/Info.plist
+      properties:
+        CFBundleDisplayName: 擦亮小屋
+        CFBundleDevelopmentRegion: zh-Hans
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UIBackgroundModes: [fetch]
+        BGTaskSchedulerPermittedIdentifiers: [com.hgsldswk.dustshine.daily]
+        CFBundleURLTypes:
+          - CFBundleURLName: com.hgsldswk.dustshine.routing
+            CFBundleURLSchemes: [dustshine]
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        "UISupportedInterfaceOrientations~ipad": [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        ITSAppUsesNonExemptEncryption: false
+        NSSupportsLiveActivities: true
+        NSCameraUsageDescription: 拍摄你选择的房间作为卡片背景。
+        NSPhotoLibraryUsageDescription: 选择一张房间照片作为卡片背景。
+        NSPhotoLibraryAddUsageDescription: 将你选择保存的打扫对比图和月报写入相册。
+  DustShineWidget:
+    type: app-extension
+    platform: iOS
+    sources: [DustShineWidget, Shared, DustShine/Localizable.xcstrings, DustShine/Assets.xcassets]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).widget
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+      configs:
+        Release:
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: Apple Distribution
+          PROVISIONING_PROFILE_SPECIFIER: DustShine Widget AppStore
+    entitlements:
+      path: DustShineWidget/DustShineWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.hgsldswk.dustshine]
+    info:
+      path: DustShineWidget/Info.plist
+      properties:
+        CFBundleDisplayName: 擦亮小屋
+        CFBundleDevelopmentRegion: zh-Hans
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+  DustShineTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [DustShineTests]
+    dependencies:
+      - target: DustShine
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/DustShine.app/DustShine"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+  DustShineUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [DustShineUITests]
+    dependencies:
+      - target: DustShine
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: DustShine
+schemes:
+  DustShine:
+    build:
+      targets:
+        DustShine: all
+        DustShineTests: [test]
+    test:
+      config: Debug
+      targets: [DustShineTests]
+  DustShineUI:
+    build:
+      targets:
+        DustShine: all
+        DustShineUITests: [test]
+    test:
+      config: Debug
+      targets: [DustShineUITests]
